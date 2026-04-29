@@ -1,0 +1,17 @@
+{
+  "name": "Halo Notes",
+  "short_name": "Halo",
+  "description": "App de notes elegante avec editeur riche, stockage persistant local et mode hors ligne.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4efe8",
+  "theme_color": "#f4efe8",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

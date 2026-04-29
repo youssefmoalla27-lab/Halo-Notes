@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Halo Notes, une app de notes élégante avec stockage persistant local, édition riche et mode hors ligne."
+    />
+    <meta name="theme-color" content="#f4efe8" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>Halo Notes</title>
+  </head>
+  <body>
+    <div class="ambient ambient-left" aria-hidden="true"></div>
+    <div class="ambient ambient-right" aria-hidden="true"></div>
+
+    <section id="authShell" class="auth-shell">
+      <div class="auth-panel">
+        <div class="auth-copy">
+          <div class="brand-card">
+            <div class="brand-mark">H</div>
+            <div>
+              <p class="eyebrow">Notes Studio</p>
+              <h1>Halo Notes</h1>
+            </div>
+          </div>
+
+          <div class="auth-copy-card">
+            <p class="eyebrow">Espace personnel</p>
+            <h2>Chaque personne entre avec son identifiant personnel et son mot de passe</h2>
+            <p class="muted">
+              Chaque compte garde ses propres notes dans un espace séparé
+            </p>
+            <div class="auth-points">
+              <div class="auth-point">
+                <strong>Identifiant unique</strong>
+                <span>Chaque utilisateur choisit son propre identifiant personnel</span>
+              </div>
+              <div class="auth-point">
+                <strong>Mot de passe personnel</strong>
+                <span>Chaque utilisateur choisit lui-même son mot de passe</span>
+              </div>
+              <div class="auth-point">
+                <strong>Espace privé</strong>
+                <span>Les notes sont séparées par utilisateur dans le navigateur</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-tabs" role="tablist" aria-label="Connexion et inscription">
+            <button
+              class="auth-tab active"
+              id="loginTab"
+              type="button"
+              data-auth-target="login"
+            >
+              Connexion
+            </button>
+            <button
+              class="auth-tab"
+              id="registerTab"
+              type="button"
+              data-auth-target="register"
+            >
+              Créer un compte
+            </button>
+          </div>
+
+          <p id="authStatus" class="auth-status" aria-live="polite">
+            Crée un compte avec un identifiant personnel pour obtenir ton espace de notes
+          </p>
+
+          <form id="loginForm" class="auth-form">
+            <label class="form-field" for="loginIdentifier">
+              <span>Identifiant personnel</span>
+              <input
+                id="loginIdentifier"
+                type="text"
+                placeholder="ex. : halo-amir-3k8f2d"
+                autocomplete="username"
+                required
+              />
+            </label>
+
+            <label class="form-field" for="loginPassword">
+              <span>Mot de passe</span>
+              <input
+                id="loginPassword"
+                type="password"
+                placeholder="Ton mot de passe"
+                autocomplete="current-password"
+                required
+              />
+            </label>
+
+            <button class="primary-btn auth-submit" type="submit">Entrer dans mon espace</button>
+          </form>
+
+          <form id="registerForm" class="auth-form is-hidden">
+            <label class="form-field" for="registerDisplayName">
+              <span>Nom affiché</span>
+              <input
+                id="registerDisplayName"
+                type="text"
+                placeholder="Ex: Amir"
+                autocomplete="nickname"
+                maxlength="40"
+              />
+            </label>
+
+            <label class="form-field" for="registerIdentifier">
+              <span>Identifiant personnel</span>
+              <input
+                id="registerIdentifier"
+                type="text"
+                placeholder="Choisis un identifiant unique"
+                autocomplete="off"
+                required
+              />
+            </label>
+
+            <label class="form-field" for="registerPassword">
+              <span>Mot de passe</span>
+              <input
+                id="registerPassword"
+                type="password"
+                placeholder="Choisis un mot de passe"
+                autocomplete="new-password"
+                required
+              />
+            </label>
+
+            <label class="form-field" for="registerPasswordConfirm">
+              <span>Confirmer le mot de passe</span>
+              <input
+                id="registerPasswordConfirm"
+                type="password"
+                placeholder="Confirme ton mot de passe"
+                autocomplete="new-password"
+                required
+              />
+            </label>
+
+            <div class="inline-actions">
+              <button id="copyCredentialsBtn" class="ghost-btn" type="button">
+                Copier les accès
+              </button>
+              <span class="helper-text">Garde bien ton identifiant et ton mot de passe</span>
+            </div>
+
+            <button class="primary-btn auth-submit" type="submit">Créer mon espace personnel</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <div id="appShell" class="app-shell is-hidden">
+      <aside class="sidebar">
+        <div class="brand-card">
+          <div class="brand-mark">H</div>
+          <div>
+            <p class="eyebrow">Notes Studio</p>
+            <h1>Halo Notes</h1>
+          </div>
+        </div>
+
+        <section class="user-card">
+          <div>
+            <p class="card-label">Espace actif</p>
+            <strong id="currentUserName">Utilisateur</strong>
+            <p id="currentUserId" class="muted">Aucun identifiant actif</p>
+          </div>
+          <button id="logoutBtn" class="ghost-btn" type="button">Déconnexion</button>
+        </section>
+
+        <section class="storage-card">
+          <div>
+            <p class="card-label">Stockage intelligent</p>
+            <strong id="storageSummary">Mesure du stockage...</strong>
+          </div>
+          <p id="storageMeta" class="muted">
+            IndexedDB persistant pour garder vos notes hors ligne.
+          </p>
+          <div class="storage-bar" aria-hidden="true">
+            <span id="storageFill"></span>
+          </div>
+        </section>
+
+        <div class="sidebar-actions">
+          <button id="newNoteBtn" class="primary-btn" type="button">
+            Nouvelle note
+          </button>
+          <button id="exportBtn" class="ghost-btn" type="button">
+            Exporter
+          </button>
+          <label class="ghost-btn import-btn" for="importInput">Importer</label>
+          <input id="importInput" type="file" accept=".json" hidden />
+        </div>
+
+        <label class="search-field" for="searchInput">
+          <span>Recherche</span>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Titre, contenu, mot-clé..."
+            autocomplete="off"
+          />
+        </label>
+
+        <div class="sidebar-header">
+          <p class="section-title">Toutes les notes</p>
+          <span id="noteCountBadge" class="badge">0</span>
+        </div>
+
+        <div id="notesList" class="notes-list" aria-live="polite"></div>
+      </aside>
+
+      <main class="editor-shell">
+        <header class="hero-panel">
+          <div>
+            <p class="eyebrow">Écriture claire, rapide, personnelle</p>
+            <h2>Un espace de notes propre, fluide</h2>
+            <p id="workspaceLead" class="hero-subtext">
+              Chaque utilisateur retrouve uniquement ses propres notes
+            </p>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <span class="metric-label">Mots</span>
+              <strong id="wordCount">0</strong>
+            </div>
+            <div>
+              <span class="metric-label">Caractères</span>
+              <strong id="characterCount">0</strong>
+            </div>
+            <div>
+              <span class="metric-label">Dernière sauvegarde</span>
+              <strong id="saveStatus">Prêt</strong>
+            </div>
+          </div>
+        </header>
+
+        <section class="editor-card">
+          <div class="editor-topbar">
+            <div class="title-group">
+              <input
+                id="noteTitle"
+                class="title-input"
+                type="text"
+                placeholder="Titre de la note"
+                maxlength="120"
+              />
+              <div class="meta-row">
+                <span id="activeNoteDate">Aucune note sélectionnée</span>
+                <span id="activeNoteTag" class="pill">Local & persistant</span>
+              </div>
+            </div>
+
+            <div class="note-controls">
+              <button id="pinBtn" class="icon-btn" type="button" title="Épingler">
+                Épingler
+              </button>
+              <button id="duplicateBtn" class="icon-btn" type="button" title="Dupliquer">
+                Dupliquer
+              </button>
+              <button id="deleteBtn" class="icon-btn danger" type="button" title="Supprimer">
+                Supprimer
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar" role="toolbar" aria-label="Mise en forme">
+            <label class="toolbar-select">
+              <span>Bloc</span>
+              <select id="blockStyleSelect">
+                <option value="P">Paragraphe</option>
+                <option value="H1">Titre</option>
+                <option value="H2">Sous-titre</option>
+                <option value="BLOCKQUOTE">Citation</option>
+              </select>
+            </label>
+
+            <button class="tool-btn" type="button" data-command="bold"><strong>B</strong></button>
+            <button class="tool-btn" type="button" data-command="italic"><em>I</em></button>
+            <button class="tool-btn" type="button" data-command="underline"><span class="underline">U</span></button>
+            <button class="tool-btn" type="button" data-command="insertUnorderedList">Liste</button>
+            <button class="tool-btn" type="button" data-command="insertOrderedList">1. 2. 3.</button>
+            <button class="tool-btn" type="button" data-command="justifyLeft">Gauche</button>
+            <button class="tool-btn" type="button" data-command="justifyCenter">Centre</button>
+            <button class="tool-btn" type="button" data-command="createLink">Lien</button>
+            <button class="tool-btn" type="button" data-command="removeFormat">Effacer</button>
+          </div>
+
+          <div
+            id="editor"
+            class="editor"
+            contenteditable="true"
+            spellcheck="true"
+            data-placeholder="Commencez à écrire. Vos notes sont sauvegardées automatiquement."
+          ></div>
+
+          <footer class="editor-footer">
+            <div class="footer-chip">
+              <span class="chip-dot"></span>
+              <span id="persistStatus">Stockage local persistant en cours d’activation...</span>
+            </div>
+            <div class="footer-chip">
+              <span id="readingTime">0 min de lecture</span>
+            </div>
+          </footer>
+        </section>
+      </main>
+    </div>
+
+    <template id="noteCardTemplate">
+      <button class="note-card" type="button">
+        <div class="note-card-top">
+          <strong class="note-card-title"></strong>
+          <span class="note-card-pin">Épinglée</span>
+        </div>
+        <p class="note-card-preview"></p>
+        <div class="note-card-meta">
+          <span class="note-card-date"></span>
+          <span class="note-card-words"></span>
+        </div>
+      </button>
+    </template>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
